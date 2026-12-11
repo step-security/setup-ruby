@@ -30,7 +30,7 @@
     "@actions/exec": "^2.0.0",
     "@actions/io": "^2.0.0",
     "@actions/tool-cache": "^3.0.0",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "linux-os-info": "^2.0.0"
   },
   "devDependencies": {
