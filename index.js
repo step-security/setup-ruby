@@ -88,11 +88,14 @@ export async function setupRuby(options = {}) {
   process.chdir(inputs['working-directory'])
 
   const platform = common.getOSNameVersion()
-  const [engine, parsedVersion] = parseRubyEngineAndVersion(inputs['ruby-version'])
+  const [engine, parsedVersion, mswin] = parseRubyEngineAndVersion(inputs['ruby-version'])
+  common.inputs.mswin = mswin
 
   let installer
   if (platform.startsWith('windows-') && engine === 'ruby' && !common.isSelfHostedRunner()) {
     installer = require('./windows')
+  } else if (mswin) {
+    throw new Error('mswin is only available on GitHub-hosted Windows runners')
   } else {
     installer = require('./ruby-builder')
   }
@@ -184,30 +187,49 @@ function parseRubyEngineAndVersion(rubyVersion) {
     [engine, version] = common.partition(rubyVersion, '-')
   }
 
-  return [engine, version]
+  // mswin is CRuby built with MSVC, so it stays the ruby engine and only selects other builds
+  const mswin = engine === 'mswin' || rubyVersion === 'ruby-mswin'
+  if (mswin) {
+    engine = 'ruby'
+    // mswin and ruby-mswin keep installing the master build until their known users move to mswin-head
+    if (version === '' || version === 'mswin') {
+      version = 'head'
+    }
+  }
+
+  return [engine, version, mswin]
 }
 
 function validateRubyEngineAndVersion(platform, engineVersions, engine, parsedVersion) {
   if (!engineVersions) {
     throw new Error(`Unknown engine ${engine} on ${platform}`)
   }
+  const name = common.inputs.mswin ? 'mswin' : engine
 
   let version = parsedVersion
   if (!engineVersions.includes(parsedVersion)) {
     const latestToFirstVersion = engineVersions.slice().reverse()
+    // A partial version must match whole components, so 3.4.1 does not match 3.4.13
+    const matches = v => parsedVersion === '' || v.startsWith(`${parsedVersion}.`) || v.startsWith(`${parsedVersion}-`)
     // Try to match stable versions first, so an empty version (engine-only) matches the latest stable version
-    let found = latestToFirstVersion.find(v => common.isStableVersion(engine, v) && v.startsWith(parsedVersion))
+    let found = latestToFirstVersion.find(v => common.isStableVersion(engine, v) && matches(v))
     if (!found) {
       // Exclude head versions, they must be exact matches
-      found = latestToFirstVersion.find(v => !common.isHeadVersion(v) && v.startsWith(parsedVersion))
+      found = latestToFirstVersion.find(v => !common.isHeadVersion(v) && matches(v))
     }
 
     if (found) {
       version = found
     } else {
+<<<<<<< 6055f5c78270e95fe65fa83ad61ab69596bf05df
       throw new Error(`Unknown version ${parsedVersion} for ${engine} on ${platform}
         Available versions for ${engine} on ${platform}: ${engineVersions.join(', ')}
         Make sure you use the latest version of the action with - uses: step-security/setup-ruby@v1`)
+=======
+      throw new Error(`Unknown version ${parsedVersion} for ${name} on ${platform}
+        Available versions for ${name} on ${platform}: ${engineVersions.join(', ')}
+        Make sure you use the latest version of the action with - uses: ruby/setup-ruby@v1`)
+>>>>>>> 822d9b6956af1f71e4bb9f39a3a4c9d70335809b
     }
   }
 
