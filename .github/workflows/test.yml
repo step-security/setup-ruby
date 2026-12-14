@@ -132,7 +132,7 @@ jobs:
     - name: which bundle
       shell: bash
       run: which -a bundle
-      if: "matrix.ruby != 'mingw' && matrix.ruby != 'mswin' && matrix.ruby != 'ucrt'"
+      if: "matrix.ruby != 'mingw' && matrix.ruby != 'ucrt'"
     - name: which rake
       run: which -a rake
       if: runner.os != 'Windows'

@@ -221,15 +221,9 @@ function validateRubyEngineAndVersion(platform, engineVersions, engine, parsedVe
     if (found) {
       version = found
     } else {
-<<<<<<< 6055f5c78270e95fe65fa83ad61ab69596bf05df
-      throw new Error(`Unknown version ${parsedVersion} for ${engine} on ${platform}
-        Available versions for ${engine} on ${platform}: ${engineVersions.join(', ')}
-        Make sure you use the latest version of the action with - uses: step-security/setup-ruby@v1`)
-=======
       throw new Error(`Unknown version ${parsedVersion} for ${name} on ${platform}
         Available versions for ${name} on ${platform}: ${engineVersions.join(', ')}
-        Make sure you use the latest version of the action with - uses: ruby/setup-ruby@v1`)
->>>>>>> 822d9b6956af1f71e4bb9f39a3a4c9d70335809b
+        Make sure you use the latest version of the action with - uses: step-security/setup-ruby@v1`)
     }
   }
 
